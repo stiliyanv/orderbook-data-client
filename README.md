@@ -1,26 +1,43 @@
-# orderbook-data-client
+# Kraken order book client
 
-Spring boot REST application for reading and printing (on the console) market data for specified asset pairs from Kraken exchange by using [Kraken Websockets API](https://docs.kraken.com/websockets/).
+[![CI](https://github.com/stiliyanv/orderbook-data-client/actions/workflows/ci.yml/badge.svg)](https://github.com/stiliyanv/orderbook-data-client/actions/workflows/ci.yml)
+![Java 11](https://img.shields.io/badge/Java-11-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-6DB33F)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue)
 
-> The application is build with and requires Java 11
+A Spring Boot application that streams **real-time order book data** from the [Kraken WebSockets API](https://docs.kraken.com/websockets/). You open a WebSocket session through a small REST API, subscribe to one or more asset pairs (e.g. `XBT/USD`, `ETH/USD`), and the app prints every order book update (asks, bids, best ask and best bid) from Kraken's 10-level book channel.
+
+## How it works
+
+```mermaid
+flowchart LR
+    client([Client]) -- "POST /kraken-ws/open<br/>/subscribe · /close" --> api[REST controller]
+    api --> service[KrakenWebSocketService]
+    service <-- "WebSocket (book-10 channel)" --> kraken[(Kraken WebSockets API)]
+    kraken -- "snapshots + updates" --> handler[KrakenWebSocketHandler]
+    handler -- "asks/bids,<br/>best ask/bid" --> console[[Console]]
+```
+
+- **Controller:** opens and closes the session and subscribes to pairs.
+- **Service:** manages the WebSocket session and sends subscribe messages.
+- **Handler:** parses Kraken's JSON messages (events, snapshots and updates) and prints each order book update.
+
+## Tech stack
+
+Java 11 · Spring Boot 2.7 (Web, WebSocket) · Jackson · Lombok · Maven
 
 - [Run](#run)
 - [Endpoints](#endpoints)
 - [Examples](#examples)
-  - [Open a session](#open-a-session)
-  - [Subscribe](#subscribe)
-  - [Trying to subscribe without opening a session](#trying-to-subscribe-without-opening-a-session)
-  - [Trying to subscribe using incorrect asset pairs](#trying-to-subscribe-using-incorrect-asset-pairs)
-  - [Close a session](#close-a-session)
 
 ## Run
 
-Clone/download the source code and run from the root directory
-```
-mvn spring-boot:run
+Requires **Java 11+**. From the project root:
+```bash
+./mvnw spring-boot:run
 ```
 
-The application will run on `http://localhost:8080`
+The application runs on `http://localhost:8080`.
 
 ## Endpoints
 
@@ -170,3 +187,10 @@ http://localhost:8080/kraken-ws/close
 2022-12-29 00:35:58.784 DEBUG 12241 --- [nio-8080-exec-7] c.n.m.services.KrakenWebSocketHandler    : Kraken Websocket public channel (wss://beta-ws.kraken.com/) session closed
 ...
 ```
+## About
+
+Built by [Stiliyan Vasilev](https://github.com/stiliyanv). Documentation and CI were added with AI assistance (Claude).
+
+## License
+
+[MIT](LICENSE)
