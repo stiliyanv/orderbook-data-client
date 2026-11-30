@@ -187,10 +187,3 @@ http://localhost:8080/kraken-ws/close
 2022-12-29 00:35:58.784 DEBUG 12241 --- [nio-8080-exec-7] c.n.m.services.KrakenWebSocketHandler    : Kraken Websocket public channel (wss://beta-ws.kraken.com/) session closed
 ...
 ```
-## About
-
-Built by [Stiliyan Vasilev](https://github.com/stiliyanv). Documentation and CI were added with AI assistance (Claude).
-
-## License
-
-[MIT](LICENSE)
